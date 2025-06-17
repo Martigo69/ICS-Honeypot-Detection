@@ -1,3 +1,4 @@
+import asyncio
 from subprocess import run
 import requests
 import conpot_S7
@@ -262,8 +263,8 @@ class HoneypotDetector:
         else: enip = False
         print("Found ENIP signature.") if enip else None
 
-        if "UDP-16100" in self.open_ports:
-            try: snmp = conpot_snmp.test(self.host_address)
+        if True:
+            try: snmp = asyncio.run(conpot_snmp.test(self.host_address))
             except: snmp = False
         else: snmp = False
         print("Found SNMP signature.") if snmp else None
@@ -352,7 +353,7 @@ class HoneypotDetector:
             return {
                 "Ping": False,
                 "Host": self.host_address,
-                "Ports": list(self.open_ports.keys()),
+                "Ports": sorted(list(set(map(lambda x: int(x[4:]), self.open_ports.keys())))),
             }
 
         signatures = []
