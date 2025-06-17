@@ -1,7 +1,8 @@
 from func_timeout import func_set_timeout
-from pysnmp.hlapi import *
+from pysnmp.hlapi.v1arch import next_cmd
+from pysnmp.hlapi.v3arch import *
 
-PORT = 16100
+PORT = 161
 TIMEOUT = 30
 COMMUNITY = 'public'
 
@@ -15,33 +16,32 @@ SIGNATURE_PATTERNS = [
     "1.3.6.1.4.1.20408"
 ]
 
-
 @func_set_timeout(10)
-def test(address):
+async def test(address):
     """
     Tests whether the given host behaves like a Conpot honeypot.
     :param address: IP or hostname
     :return: True if signature found, False otherwise
     """
-    target = UdpTransportTarget((address, PORT))
+    target = await UdpTransportTarget.create((address, PORT))
     count = 0
-    for (errInd, errStat, _, varBinds) in nextCmd(
+    errInd, errStat, _, varBinds = await next_cmd(
         SnmpEngine(),
         CommunityData(COMMUNITY, mpModel=1),
         target,
         ContextData(),
-        ObjectType(ObjectIdentity('1.3.6.1.2.1.1')), 
+        ObjectType(ObjectIdentity('1.3.6.1.2.1.1')),
         lexicographicMode=False
-    ):
-        if errInd or errStat:
-            break
-        for varBind in varBinds:
-            oid, val = varBind
-            text = str(val)
-            for sig in SIGNATURE_PATTERNS:
-                if sig in text:
-                    count += 1
-                    break
+    )
+    if errInd or errStat:
+        return count > 0
+    for varBind in varBinds:
+        oid, val = varBind
+        text = str(val)
+        for sig in SIGNATURE_PATTERNS:
+            if sig in text:
+                count += 1
+                break
     return count > 0
     
 
