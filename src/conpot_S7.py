@@ -1,7 +1,10 @@
 import time
 import socket
 
+from func_timeout import func_set_timeout
 
+
+@func_set_timeout(10)
 def test_configuration_signature(address):
     """
    Tests if the host has the Conpot S7 configuration signature.
@@ -36,6 +39,7 @@ def test_configuration_signature(address):
     return False
 
 
+@func_set_timeout(10)
 def test_implementation_signature(address):
     """
    Tests if the host has the Conpot S7 partial implementation signature.

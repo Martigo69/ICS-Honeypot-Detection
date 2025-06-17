@@ -1,3 +1,4 @@
+from func_timeout import func_set_timeout
 from pysnmp.hlapi import *
 
 PORT = 16100
@@ -14,6 +15,8 @@ SIGNATURE_PATTERNS = [
     "1.3.6.1.4.1.20408"
 ]
 
+
+@func_set_timeout(10)
 def test(address):
     """
     Tests whether the given host behaves like a Conpot honeypot.

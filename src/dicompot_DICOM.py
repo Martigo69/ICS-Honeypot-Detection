@@ -1,4 +1,6 @@
 import sys
+
+from func_timeout import func_set_timeout
 from pydicom.dataset import Dataset
 from pynetdicom import AE, evt
 from pynetdicom.sop_class import Verification, ModalityWorklistInformationFind
@@ -65,6 +67,7 @@ def do_cfind(host):
     assoc.release()
     return False
 
+@func_set_timeout(10)
 def test(address):
     """
     Tests whether the given host behaves like a Dicompot honeypot.

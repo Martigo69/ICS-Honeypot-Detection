@@ -1,6 +1,8 @@
 import socket
 import time
 
+from func_timeout import func_set_timeout
+
 PORT = 10001
 TIMEOUT = 30
 
@@ -43,6 +45,7 @@ def receive_full_response(sock):
         pass 
     return b''.join(chunks)
 
+@func_set_timeout(10)
 def test(address):
     """
     Tests whether the given host behaves like a GasPot honeypot.
@@ -80,7 +83,7 @@ def test(address):
     except Exception as e:
         return False
 
-
+@func_set_timeout(10)
 def test_fast(address):
     """
         Tests whether the given host behaves like a GasPot honeypot.

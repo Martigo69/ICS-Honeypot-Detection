@@ -1,7 +1,10 @@
 import socket
 import time
 
+from func_timeout import func_set_timeout
 
+
+@func_set_timeout(10)
 def test(address):
     """
    Tests if the host has the Conpot IEC104 configuration implementation signature.

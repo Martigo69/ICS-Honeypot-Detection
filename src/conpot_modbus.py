@@ -1,9 +1,13 @@
 import logging
 import binascii, socket
 
+from func_timeout import func_set_timeout
+
 frame = binascii.unhexlify("000000000005002b0e0200")
 port = 502
 
+
+@func_set_timeout(10)
 def test(address):
     try: 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

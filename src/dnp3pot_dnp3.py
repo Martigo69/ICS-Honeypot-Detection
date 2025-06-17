@@ -1,5 +1,7 @@
 import socket
 import time
+
+from func_timeout import func_set_timeout
 from scapy.all import *
 from dnp3.DNP3_Lib import (
     DNP3, DNP3ApplicationResponse, DNP3HeaderControl, MASTER, DNP3RequestDataObjects,
@@ -78,7 +80,7 @@ def is_malformed_dnp3_response(raw_bytes: bytes) -> bool:
     return False
 
 
-
+@func_set_timeout(10)
 def test(ip: str) -> bool:
     """
     Probes a device over TCP port 20000 with 3 valid DNP3 commands and

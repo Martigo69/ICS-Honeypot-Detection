@@ -1,6 +1,8 @@
 import functools
 import time
 import c104
+from func_timeout import func_set_timeout
+
 from conpot_iec104_helper import *
 import random
 
@@ -84,6 +86,7 @@ def parse_response_raw(connection: c104.Connection, data: bytes) -> None:
             if frame['cot'] == c104.Cot.INTERROGATED_BY_STATION and frame['type'] not in CONPOT_INRO_TYPES:
                 has_impl_sigs = False
 
+@func_set_timeout(10)
 def test(address):
     """
     Tests if the host has the Conpot IEC104 signature.

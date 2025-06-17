@@ -1,6 +1,9 @@
 from subprocess import run
 
+from func_timeout import func_set_timeout
 
+
+@func_set_timeout(10)
 def test(address):
     """
    Tests if the host has the Conpot IPMI configuration implementation signature.

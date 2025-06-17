@@ -1,11 +1,15 @@
 import socket
 
+from func_timeout import func_set_timeout
+
+
 # see https://github.com/schmalle/medpot/blob/master/template/dummyok.xml
 def signature_found(response):
     signature = """MSH|^~\&|SENDING_APPLICATION|SENDING_FACILITY|RECEIVING_APPLICATION|RECEIVING_FACILITY|20110614075841||ACK|1407511|P|2.3||||
         MSA|AA|1407511|Success||"""
     return signature in response
 
+@func_set_timeout(10)
 def test(host_address):
     port = 2575  # Standard HL7/MedPot port
     
