@@ -73,7 +73,7 @@ def test(address):
     """
     if do_echo(address):
         return True
-    if do_cfind(address):
-        return True
+    # if do_cfind(address):
+    #     return True
     return False
 
