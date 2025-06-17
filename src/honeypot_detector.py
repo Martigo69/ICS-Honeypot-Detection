@@ -22,7 +22,7 @@ class HoneypotDetector:
         """
         self.host_address = host_address
         self.open_ports = {}
-        self.checked_ports = False
+        self.censys_honeypot_label = False
 
     def get_host_info(self):
         """
@@ -428,7 +428,8 @@ class HoneypotDetector:
         return {
             "Ping": True,
             "Host": self.host_address,
-            "Ports": list(self.open_ports.keys()),
+            "Ports": sorted(list(set(map(lambda x: int(x[4:]), self.open_ports.keys())))),
+            "Censys_honeypot_label": self.censys_honeypot_label,
             "Signatures": signatures,
             "Honeypots": {
                 "Conpot": S7_conf or S7_implementation or IEC104 or IPMI or modbus or bacnet or snmp,

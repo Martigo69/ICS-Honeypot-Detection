@@ -28,7 +28,7 @@ class Censys_batch_processor:
         :return: List of tuples consisting of the host and their open ports.
         """
         return list(
-            map(lambda x: (x["ip"], dict(itertools.chain.from_iterable(
+            map(lambda x: (x["ip"], "honeypot" in x["labels"], dict(itertools.chain.from_iterable(
                 map(lambda y: [("TCP-" + y, True), ("UDP-" + y, True)],
                     map(lambda z: str(z["port"]), x["services"])
                     )
@@ -80,7 +80,8 @@ class Censys_batch_processor:
         counter = 0
         for host in batch:
             detector = honeypot_detector.HoneypotDetector(host[0])
-            detector.open_ports = host[1]
+            detector.censys_honeypot_label = host[1]
+            detector.open_ports = host[2]
             results.append(detector.test_all())
 
             # Save the results every 50 iterations.
