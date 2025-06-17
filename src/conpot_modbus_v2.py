@@ -26,5 +26,5 @@ def test(address):
     if device_info and imei_type and conformity_level:
         s.sendall(bytes.fromhex("00 01 00 00 00 06 01 01 00 01 00 01"))
         data2 = s.recv(1024)
-        return data2 == bytes.fromhex("00 01 00 00 00 04 01 01 01 00")
+        return data2[:-1] == bytes.fromhex("00 01 00 00 00 04 01 01 01")
     return False
