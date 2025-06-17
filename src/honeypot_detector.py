@@ -1,10 +1,11 @@
+import asyncio
 from subprocess import run
 import requests
 import conpot_S7
 import conpot_bacnet
-import conpot_iec104
-import conpot_ipmi
-import conpot_modbus
+import conpot_iec104_v2
+import conpot_ipmi_v2
+import conpot_modbus_v2
 import gaspot_atg
 import conpot_enip
 import os
@@ -22,7 +23,7 @@ class HoneypotDetector:
         """
         self.host_address = host_address
         self.open_ports = {}
-        self.checked_ports = False
+        self.censys_honeypot_label = False
 
     def get_host_info(self):
         """
@@ -206,6 +207,8 @@ class HoneypotDetector:
             return True, "ENIP"
         elif port == "UDP-16100":
             return True, "SNMP"
+        elif port == "TCP-20000":
+            return True, "DNP3"
         elif port == "TCP-11112":
             return True, "DICOM"
         elif port == "TCP-2575":
@@ -231,19 +234,19 @@ class HoneypotDetector:
         print("Found S7 partial implementation signature.") if S7_implementation else None
 
         if "TCP-2404" in self.open_ports:
-            try: IEC104 = conpot_iec104.test(self.host_address)
+            try: IEC104 = conpot_iec104_v2.test(self.host_address)
             except: IEC104 = False
         else: IEC104 = False
         print("Found IEC104 signature.") if IEC104 else None
 
         if "UDP-623" in self.open_ports:
-            try: IPMI = conpot_ipmi.test(self.host_address)
+            try: IPMI = conpot_ipmi_v2.test(self.host_address)
             except: IPMI = False
         else: IPMI = False
         print("Found IPMI signature.") if IPMI else None
 
         if "TCP-502" in self.open_ports:
-            try: modbus = conpot_modbus.test(self.host_address)
+            try: modbus = conpot_modbus_v2.test(self.host_address)
             except: modbus = False
         else: modbus = False
         print("Found Modbus signature.") if modbus else None
@@ -259,9 +262,9 @@ class HoneypotDetector:
             except: enip = False
         else: enip = False
         print("Found ENIP signature.") if enip else None
-        
-        if "UDP-16100" in self.open_ports:
-            try: snmp = conpot_snmp.test(self.host_address)
+
+        if True:
+            try: snmp = asyncio.run(conpot_snmp.test(self.host_address))
             except: snmp = False
         else: snmp = False
         print("Found SNMP signature.") if snmp else None
@@ -278,7 +281,7 @@ class HoneypotDetector:
         print("\nTesting if the host is a Gaspot instance...")
 
         if "TCP-10001" in self.open_ports:
-            try: atg = gaspot_atg.test(self.host_address)
+            try: atg = gaspot_atg.test_fast(self.host_address)
             except: atg = False
         else: atg = False
         print("Found ATG signature.") if atg else None
@@ -350,7 +353,7 @@ class HoneypotDetector:
             return {
                 "Ping": False,
                 "Host": self.host_address,
-                "Ports": list(self.open_ports.keys()),
+                "Ports": sorted(list(set(map(lambda x: int(x[4:]), self.open_ports.keys())))),
             }
 
         signatures = []
@@ -368,19 +371,19 @@ class HoneypotDetector:
         if S7_implementation: signatures.append("S7-2")
 
         if "TCP-2404" in self.open_ports:
-            try: IEC104 = conpot_iec104.test(self.host_address)
+            try: IEC104 = conpot_iec104_v2.test(self.host_address)
             except: IEC104 = False
         else: IEC104 = False
         if IEC104: signatures.append("IEC104")
 
         if "UDP-623" in self.open_ports:
-            try: IPMI = conpot_ipmi.test(self.host_address)
+            try: IPMI = conpot_ipmi_v2.test(self.host_address)
             except: IPMI = False
         else: IPMI = False
         if IPMI: signatures.append("IPMI")
 
         if "TCP-502" in self.open_ports:
-            try: modbus = conpot_modbus.test(self.host_address)
+            try: modbus = conpot_modbus_v2.test(self.host_address)
             except: modbus = False
         else: modbus = False
         if modbus: signatures.append("Modbus")
@@ -391,6 +394,12 @@ class HoneypotDetector:
         else: bacnet = False
         if bacnet: signatures.append("Bacnet")
 
+        if "TCP-44818" in self.open_ports:
+            try: enip = conpot_enip.test(self.host_address)
+            except: enip = False
+        else: enip = False
+        if enip: signatures.append("ENIP")
+
         if "UDP-16100" in self.open_ports:
             try: snmp = conpot_snmp.test(self.host_address)
             except: snmp = False
@@ -399,7 +408,7 @@ class HoneypotDetector:
 
         # Gaspot signature
         if "TCP-10001" in self.open_ports:
-            try: atg = gaspot_atg.test(self.host_address)
+            try: atg = gaspot_atg.test_fast(self.host_address)
             except: atg = False
         else: atg = False
         if atg: signatures.append("ATG")
@@ -428,10 +437,11 @@ class HoneypotDetector:
         return {
             "Ping": True,
             "Host": self.host_address,
-            "Ports": list(self.open_ports.keys()),
+            "Ports": sorted(list(set(map(lambda x: int(x[4:]), self.open_ports.keys())))),
+            "Censys_honeypot_label": self.censys_honeypot_label,
             "Signatures": signatures,
             "Honeypots": {
-                "Conpot": S7_conf or S7_implementation or IEC104 or IPMI or modbus or bacnet or snmp,
+                "Conpot": S7_conf or S7_implementation or IEC104 or IPMI or modbus or bacnet or enip or snmp,
                 "Gaspot": atg,
                 "DNP3Pot": dnp3,
                 "Dicompot": dicom,

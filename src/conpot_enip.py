@@ -1,6 +1,8 @@
 import sys
 import socket
 import logging
+
+from func_timeout import func_set_timeout
 from scapy.all import raw
 from scapy.contrib.enipTCP import ENIPListIdentity, ENIPTCP, ENIPListIdentityItem
 
@@ -49,9 +51,11 @@ def test_list_identity(target_ip):
         return False
     except Exception as e:
         return False
-    
+
+
+@func_set_timeout(10)
 def test(target_ip):
-    test_list_identity(target_ip)
+    return test_list_identity(target_ip)
     
 if __name__ == "__main__":
     if len(sys.argv) != 2:

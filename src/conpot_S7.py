@@ -1,7 +1,10 @@
 import time
 import socket
 
+from func_timeout import func_set_timeout
 
+
+@func_set_timeout(10)
 def test_configuration_signature(address):
     """
    Tests if the host has the Conpot S7 configuration signature.
@@ -36,6 +39,7 @@ def test_configuration_signature(address):
     return False
 
 
+@func_set_timeout(10)
 def test_implementation_signature(address):
     """
    Tests if the host has the Conpot S7 partial implementation signature.
@@ -61,6 +65,10 @@ def test_implementation_signature(address):
     s.send(bytes.fromhex(
         '03 00 00 21 02 f0 80 32 07 00 00 01 00 00 08 00 08 00 01 12 04 11 44 01 00 ff 09 00 04 00 1c 00 00'))
     data3 = s.recv(1024)
+
+    # Check that the response follows the S7 protocol.
+    if not bytes.fromhex("32 07 00 00 01 00") in data3:
+        return False
 
     # Read function, should not work and cause connection to be closed.
     s.send(bytes.fromhex(

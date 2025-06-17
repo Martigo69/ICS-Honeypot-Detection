@@ -1,5 +1,7 @@
 import socket
 import time
+
+from func_timeout import func_set_timeout
 from scapy.all import *
 from dnp3.DNP3_Lib import (
     DNP3, DNP3ApplicationResponse, DNP3HeaderControl, MASTER, DNP3RequestDataObjects,
@@ -59,33 +61,33 @@ def is_malformed_dnp3_response(raw_bytes: bytes) -> bool:
     Checks if the given raw bytes represent a malformed DNP3 response.
     """
     if len(raw_bytes) < 5 or raw_bytes[0] != 0x05 or raw_bytes[1] != 0x64:
-        print("First two bytes do not match DNP3 protocol signature (05 64)")
+        # print("First two bytes do not match DNP3 protocol signature (05 64)")
         return True
     try:
         pkt = DNP3(raw_bytes)
     except Exception:
-        print("Failed to parse DNP3 packet")
+        # print("Failed to parse DNP3 packet")
         return True
 
     if not pkt.haslayer(DNP3ApplicationResponse):
-        print("Packet does not contain a valid DNP3 Application Response layer")
+        # print("Packet does not contain a valid DNP3 Application Response layer")
         return True
     function_code = pkt.getlayer(DNP3ApplicationResponse).FUNC_CODE
     if function_code not in (129, 130): 
-        print(f"Function code {function_code} is not a valid DNP3 response code")
+        # print(f"Function code {function_code} is not a valid DNP3 response code")
         return True
     
     return False
 
 
-
+@func_set_timeout(10)
 def test(ip: str) -> bool:
     """
     Probes a device over TCP port 20000 with 3 valid DNP3 commands and
     evaluates the responses to determine if the system behaves like a honeypot.
     """
-    # List of DNP3 function codes to test: [READ, WRITE, COLD RESTART]
-    func_codes = [1, 2, 18, 23]
+    # List of functions. For now only READ. More non-mutating functions can be added.
+    func_codes = [1]
     responses = []
 
     # Send 3 legitimate DNP3 requests
@@ -94,22 +96,22 @@ def test(ip: str) -> bool:
         resp = send_recv(ip, pkt)
         if resp:
             responses.append(resp)
-            print(f"Response for function code {code}: {resp.hex()}")
+            # print(f"Response for function code {code}: {resp.hex()}")
         time.sleep(1) 
 
     #If no responses at all → NOT a honeypot
     if not responses:
-        print("No responses received, likely not a honeypot.")
+        # print("No responses received, likely not a honeypot.")
         return False
 
     # Malfromed response  → honeypot detected
     if any(is_malformed_dnp3_response(r) for r in responses):
-        print("Malformed response detected, likely a honeypot.")
+        # print("Malformed response detected, likely a honeypot.")
         return True
 
     # If any response matches known honeypot signature → honeypot detected
     if any(resp == BANNER_BYTES for resp in responses):
-        print("DNP3Pot default signature detected in response.")
+        # print("DNP3Pot default signature detected in response.")
         return True
     
     return False

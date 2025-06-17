@@ -1,6 +1,9 @@
 from subprocess import run, CalledProcessError
 
+from func_timeout import func_set_timeout
 
+
+@func_set_timeout(10)
 def test(address):
     cmd_info = f"ipmitool -I lanplus -H {address} -p 623 -C3 -U Administrator -P Password mc info"
     cmd_reset_warm = f"ipmitool -I lanplus -H {address} -p 623 -C3 -U Administrator -P Password mc reset warm"
