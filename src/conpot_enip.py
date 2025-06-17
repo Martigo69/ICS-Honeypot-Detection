@@ -51,7 +51,7 @@ def test_list_identity(target_ip):
         return False
     
 def test(target_ip):
-    test_list_identity(target_ip)
+    return test_list_identity(target_ip)
     
 if __name__ == "__main__":
     if len(sys.argv) != 2:
