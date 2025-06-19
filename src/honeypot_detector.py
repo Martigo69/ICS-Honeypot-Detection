@@ -263,7 +263,7 @@ class HoneypotDetector:
         else: enip = False
         print("Found ENIP signature.") if enip else None
 
-        if True:
+        if "UDP-16100" in self.open_ports:
             try: snmp = asyncio.run(conpot_snmp.test(self.host_address))
             except: snmp = False
         else: snmp = False
