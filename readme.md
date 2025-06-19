@@ -1,6 +1,38 @@
-# Honeypot Detection
+# Honeypot Detector
 
-Program to detect if a host is a honeypot by checking for known honeypot signatures.
+Program to detect if a host is a honeypot by checking for known honeypot fingerprint signatures. Signatures are elicited from hosts by communicating with them on specific protocols and analysing the responses for known fingerprints (signatures). The detector has been specifically created to detect Industrial Control System (ICS) honeypots and can detect signatures for 11 protocols on 5 different honeypots. These are:
+
+- Conpot
+  
+  - S7 protcol
+  
+  - IEC104 protocol
+  
+  - IPMI protocol
+  
+  - Modbus protocol
+  
+  - Bacnet protocol
+  
+  - ENIP protocol
+  
+  - SNMP protocol
+
+- Gaspot
+  
+  - ATG protocol
+
+- DNP3Pot
+  
+  - DNP3 protocol
+
+- Dicompot 
+  
+  - Dicom protocol
+
+- Medpot
+  
+  - HL7 protocol
 
 ## Requirements
 
@@ -8,28 +40,29 @@ Program to detect if a host is a honeypot by checking for known honeypot signatu
 - nmap
 - ipmitool
 
-### Python dependencies
+Also install all Python dependencies listed in `requirements.txt`.
 
-Make sure these are installed.
 
-- c104 2.2.1
-- certifu 2025.4.26
-- charset-normalizer 3.4.2
-- idna 3.10
-- requests 2.32.3
-- urllib3 2.4.0
-- scapy 2.6.1
-- crcmod 1.7
 
 ## Usage
 
-Run `main.py [Host-Address]` . The host address is `localhost` if you run the honeypot locally. Add the `-s` flag to also do a full port scan.
+To start the detection on one host, simply run:
 
-You can add a new signature by creating a new python file with the name `honeypot_protocol`. Make sure the file has a function `test(address)` which returns True if the signature can be elicited from the host, and False otherwise. Make sure it does not print anything and does not get stuck.
+```bash
+python src/main.py [ip-address]
+```
+
+The detector will then test if the known ICS ports are open and test for signatures on the open ports.
+
+To also scan all other ports on a host, run the program with the `-s` flag. Note that this make take a very long time or fail altogether. 
+
+```bash
+python src/main.py -s [ip-address]
+```
 
 ### Censys data
 
-The Honeypot Detector can be run on a list of hosts retrieved from Censys. This is done by using the `-c` option and passing the program the data as a JSON file: 
+The Honeypot Detector can be run on a list of hosts retrieved from Censys.  This is done by using the `-c` option and passing the program the Censys data as a JSON file. In this mode, the detector will scan many hosts in parallel and use the open ports listed in the file to determine what signatures will be tested.
 
 ```bash
 python src/main.py -c [path/to/data.json]
@@ -58,3 +91,37 @@ To get the most out of IPInfo and avoid rate limiting:
    ```
 
 If no API key is provided, the program will still work but requests may be throttled. 
+
+
+
+## Adding new signatures
+
+You can add a new signature by creating a new python file with the name `honeypot_protocol`. Put all your logic for testing the signature in the file and implement the following:
+
+- Make sure the module implements the function `test(address)` which returns True if the signature can be elicited from the host, and False otherwise.
+
+- Add the `@func_set_timeout(10)` annotation above the test function to ensure it never gets stuck.
+
+- In `honeypot_detector.py`, add an entry for the protocol with the port and name to `is_ICS_port()` in the same format  as the other entries.
+
+-  If you use a new honeypot, add a new function named `test_HONEYPOT(self)` to `honeypot_detector.py`. Also add a call to this function in `main.py`. 
+
+- In `honeypot_detector.py`, add a new entry for the signature in the test function corresponding to the honeypot in the same format as the other entries. At the bottom of the function, add the signature's result boolean to the if-statement.
+
+- In the `test_all()` function in `honeypot_detector.py`, add an entry for the signature in the same format as the other entries. At the bottom of the function, add an entry in the result dictionary for a new honeypot or append  the signature's result boolean to an existing honeypot entry. 
+
+
+
+## Contributors
+
+The Honeypot Detector has been created by five CS master students at [TU Delft](https://www.tudelft.nl/):
+
+- [Arul Agrawal](mailto:a.agrawal-15@student.tudelft.nl)
+
+- [Andrea Malnati](mailto:a.malnati@student.tudelft.nl)
+
+- [Mitchell van Pelt](mailto:m.vanpelt-1@student.tudelft.nl)
+
+- [Mrityunjaya Palanimurugan Vasanthakumari](mailto:m.palanimuruganvasanthakumari@student.tudelft.nl)
+
+- [Erin Vergeer](mailto:e.vergeer@student.tudelft.nl)

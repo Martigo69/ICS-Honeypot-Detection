@@ -68,6 +68,7 @@ class Censys_batch_processor:
             result_file.write(chunk)
         result_file.seek(result_file.tell() - 1, os.SEEK_SET)
         result_file.write("]")
+        result_file.close()
 
     def process_batch(self, batch, chunk_id):
         """

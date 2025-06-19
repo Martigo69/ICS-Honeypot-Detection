@@ -3,9 +3,9 @@ from subprocess import run
 import requests
 import conpot_S7
 import conpot_bacnet
-import conpot_iec104_v2
-import conpot_ipmi_v2
-import conpot_modbus_v2
+import conpot_iec104
+import conpot_ipmi
+import conpot_modbus
 import gaspot_atg
 import conpot_enip
 import os
@@ -234,19 +234,19 @@ class HoneypotDetector:
         print("Found S7 partial implementation signature.") if S7_implementation else None
 
         if "TCP-2404" in self.open_ports:
-            try: IEC104 = conpot_iec104_v2.test(self.host_address)
+            try: IEC104 = conpot_iec104.test(self.host_address)
             except: IEC104 = False
         else: IEC104 = False
         print("Found IEC104 signature.") if IEC104 else None
 
         if "UDP-623" in self.open_ports:
-            try: IPMI = conpot_ipmi_v2.test(self.host_address)
+            try: IPMI = conpot_ipmi.test(self.host_address)
             except: IPMI = False
         else: IPMI = False
         print("Found IPMI signature.") if IPMI else None
 
         if "TCP-502" in self.open_ports:
-            try: modbus = conpot_modbus_v2.test(self.host_address)
+            try: modbus = conpot_modbus.test(self.host_address)
             except: modbus = False
         else: modbus = False
         print("Found Modbus signature.") if modbus else None
@@ -263,7 +263,7 @@ class HoneypotDetector:
         else: enip = False
         print("Found ENIP signature.") if enip else None
 
-        if True:
+        if "UDP-16100" in self.open_ports:
             try: snmp = asyncio.run(conpot_snmp.test(self.host_address))
             except: snmp = False
         else: snmp = False
@@ -371,19 +371,19 @@ class HoneypotDetector:
         if S7_implementation: signatures.append("S7-2")
 
         if "TCP-2404" in self.open_ports:
-            try: IEC104 = conpot_iec104_v2.test(self.host_address)
+            try: IEC104 = conpot_iec104.test(self.host_address)
             except: IEC104 = False
         else: IEC104 = False
         if IEC104: signatures.append("IEC104")
 
         if "UDP-623" in self.open_ports:
-            try: IPMI = conpot_ipmi_v2.test(self.host_address)
+            try: IPMI = conpot_ipmi.test(self.host_address)
             except: IPMI = False
         else: IPMI = False
         if IPMI: signatures.append("IPMI")
 
         if "TCP-502" in self.open_ports:
-            try: modbus = conpot_modbus_v2.test(self.host_address)
+            try: modbus = conpot_modbus.test(self.host_address)
             except: modbus = False
         else: modbus = False
         if modbus: signatures.append("Modbus")
