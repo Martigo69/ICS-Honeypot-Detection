@@ -2,7 +2,7 @@
 
 Program to detect if a host is a honeypot by checking for known honeypot fingerprint signatures. Signatures are elicited from hosts by communicating with them on specific protocols and analysing the responses for known fingerprints (signatures). The detector has been specifically created to detect Industrial Control System (ICS) honeypots and can detect signatures for 11 protocols on 5 different honeypots. These are:
 
-- Conpot
+- [Conpot](https://github.com/mushorg/conpot)
   
   - S7 protcol
   
@@ -18,19 +18,19 @@ Program to detect if a host is a honeypot by checking for known honeypot fingerp
   
   - SNMP protocol
 
-- Gaspot
+- [Gaspot](https://github.com/sjhilt/GasPot)
   
   - ATG protocol
 
-- DNP3Pot
+- [DNP3pot](https://github.com/referefref/dnp3pot-python3)
   
   - DNP3 protocol
 
-- Dicompot 
+- [Dicompot](https://github.com/nsmfoo/dicompot)
   
   - Dicom protocol
 
-- Medpot
+- [Medpot](https://github.com/schmalle/medpot)
   
   - HL7 protocol
 
@@ -41,8 +41,6 @@ Program to detect if a host is a honeypot by checking for known honeypot fingerp
 - ipmitool
 
 Also install all Python dependencies listed in `requirements.txt`.
-
-
 
 ## Usage
 
@@ -92,8 +90,6 @@ To get the most out of IPInfo and avoid rate limiting:
 
 If no API key is provided, the program will still work but requests may be throttled. 
 
-
-
 ## Adding new signatures
 
 You can add a new signature by creating a new python file with the name `honeypot_protocol`. Put all your logic for testing the signature in the file and implement the following:
@@ -104,13 +100,11 @@ You can add a new signature by creating a new python file with the name `honeypo
 
 - In `honeypot_detector.py`, add an entry for the protocol with the port and name to `is_ICS_port()` in the same format  as the other entries.
 
--  If you use a new honeypot, add a new function named `test_HONEYPOT(self)` to `honeypot_detector.py`. Also add a call to this function in `main.py`. 
+- If you use a new honeypot, add a new function named `test_HONEYPOT(self)` to `honeypot_detector.py`. Also add a call to this function in `main.py`. 
 
 - In `honeypot_detector.py`, add a new entry for the signature in the test function corresponding to the honeypot in the same format as the other entries. At the bottom of the function, add the signature's result boolean to the if-statement.
 
 - In the `test_all()` function in `honeypot_detector.py`, add an entry for the signature in the same format as the other entries. At the bottom of the function, add an entry in the result dictionary for a new honeypot or append  the signature's result boolean to an existing honeypot entry. 
-
-
 
 ## Contributors
 
